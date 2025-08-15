@@ -1,0 +1,12 @@
+[Unit]
+Description=Monitoring daemon for PS4200 TV
+
+[Service]
+Environment="HOME=/home/tv"
+User=tv
+ExecStart=${HOME}/ps4200/venv/bin/python3 ${HOME}/ps4200/tv.py
+WorkingDirectory=${HOME}/ps4200
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
