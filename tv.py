@@ -211,25 +211,25 @@ class PlanarTV():
 if __name__ == "__main__":
 
     # Every 60 seconds, read the temperature and ambient light sensor values and publish them to MQTT
+    tv = PlanarTV('/dev/ttyUSB0', 1)
+    
+    #power_status = tv.send_command(CommandType.GET, CommandCode.GET_POWER)
+    #print(power_status)
+    #if power_status == b'001':
+    #if bytes(power_status, encoding=int) == bytes(0x30, 0x30, 0x31):
+
+        # tv.send_command(CommandType.SET, CommandCode.SET_POWER, [0x30, 0x30, 0x30])
+        # tv.send_command(CommandType.SET, CommandCode.SET_VIDEO_SOURCE, [0x30, 0x30, 0x31])  # Set to HDMI
+        # time.sleep(10)
+        # tv.send_command(CommandType.SET, CommandCode.SET_POWER, [0x30, 0x30, 0x30])
+
+    # tv.send_command(CommandType.GET, CommandCode.GET_POWER)
+    
+    mqtt_client = mqtt.Client()
+    mqtt_client.connect("docker1.infra.pawprint.space", 1883)
+    mqtt_client.loop_start()
+
     while True:
-        tv = PlanarTV('/dev/ttyUSB0', 1)
-        
-        #power_status = tv.send_command(CommandType.GET, CommandCode.GET_POWER)
-        #print(power_status)
-        #if power_status == b'001':
-        #if bytes(power_status, encoding=int) == bytes(0x30, 0x30, 0x31):
-
-            # tv.send_command(CommandType.SET, CommandCode.SET_POWER, [0x30, 0x30, 0x30])
-            # tv.send_command(CommandType.SET, CommandCode.SET_VIDEO_SOURCE, [0x30, 0x30, 0x31])  # Set to HDMI
-            # time.sleep(10)
-            # tv.send_command(CommandType.SET, CommandCode.SET_POWER, [0x30, 0x30, 0x30])
-
-        # tv.send_command(CommandType.GET, CommandCode.GET_POWER)
-        
-        mqtt_client = mqtt.Client()
-        mqtt_client.connect("docker1.infra.pawprint.space", 1883)
-        mqtt_client.loop_start()
-
         temperature = tv.send_command(CommandType.GET, CommandCode.GET_THERMAL_SENSOR)
         print(f"Temperature: {int(temperature)} °C")
         mqtt_client.publish("sensor/temperature", f'{{"temperature": {int(temperature)}}}', qos=1)
